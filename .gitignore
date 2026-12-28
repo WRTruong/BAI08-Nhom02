@@ -1,0 +1,10 @@
+out/
+build/
+*.class
+data/*
+!data/.gitkeep
+*.part
+*.tmp
+.idea/
+*.iml
+.vscode/
