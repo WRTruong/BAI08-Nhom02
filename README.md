@@ -64,10 +64,22 @@ mkdir -p data
 head -c 26214400 /dev/urandom > data/mau25mb.bin
 ```
 
-Chạy Sender (thay `<card>` bằng tên card mạng):
+Xem tên card mạng:
 
 ```bash
-java -cp out bt03.sender.Sender data/mau25mb.bin <card> <gói/giây>
+java -cp out bt03.common.NetUtil
+```
+
+Chạy Sender (thay `<card>` bằng tên card mạng, `<số vòng>` = 0 để phát đến khi nhấn Enter):
+
+```bash
+java -cp out bt03.sender.Sender data/mau25mb.bin "<card>" <gói/giây> <số vòng>
+```
+
+Kiểm tra nhanh Sender mà không cần máy nhận (gửi 3 vòng):
+
+```bash
+java -cp out bt03.sender.Sender data/mau25mb.bin "<card>" 2000 3
 ```
 
 Chạy Receiver:

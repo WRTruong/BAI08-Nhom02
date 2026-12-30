@@ -72,8 +72,17 @@ Ví dụ: thiếu khối 120 đến 135 → dải `(120, 135)`.
 3. **Receiver** vào muộn: nhận FILE_INFO → biết tên, kích thước, tổng số khối, SHA-256 → bắt đầu nhận các khối từ vòng kế tiếp.
 4. **Receiver** ghi mỗi khối vào đúng vị trí `seq × 1024` bằng `RandomAccessFile`; đánh dấu đã nhận; hiển thị % và số khối còn thiếu.
 5. **Receiver** gửi NACK (dải khối thiếu) sau thời gian chờ ngẫu nhiên khi thiếu khối.
-6. **Sender** gom NACK (ví dụ mỗi 200 ms), phát bù các khối được yêu cầu.
+6. **Sender** gom NACK (ví dụ mỗi 200 ms), phát bù các khối được yêu cầu. NACK được ưu tiên hơn khối kế tiếp của vòng carousel.
 7. **Receiver** đủ khối → kiểm SHA-256 → thông báo "OK" hoặc "SAI".
+
+### 4.1. Giao tiếp giữa các module (đã có trong mã nguồn)
+
+- `PacketCodec.encodeFileInfo/decodeFileInfo` trả về `FileInfo`.
+- `PacketCodec.encodeData/decodeData` trả về `DataPacket`.
+- `PacketCodec.encodeNack/decodeNack` trả về `NackPacket`.
+- Mọi hàm `decode*` trả về `null` nếu gói sai định danh, sai loại hoặc sai độ dài; `PacketCodec.typeOf` trả về loại gói hoặc `-1`.
+- `Sender.yeuCauPhatBu(fileId, ranges)`: `NackReceiver` (Nghi) gọi hàm này sau khi tách gói NACK để đưa khối vào hàng đợi phát bù.
+- `FileInfoSender` phát ngay 1 gói rồi lặp mỗi 500 ms; dùng chung khóa `synchronized (socket)` với luồng phát DATA.
 
 ## 5. Cấu trúc mã nguồn (dự kiến)
 
@@ -92,7 +101,8 @@ Ví dụ: thiếu khối 120 đến 135 → dải `(120, 135)`.
 
 ## 6. Việc cần chốt
 
-- [ ] Tên card mạng trên 4 máy.
+- [ ] Tên card mạng trên 4 máy (xem bằng `java -cp out bt03.common.NetUtil`).
 - [ ] Tên tệp kết quả trên máy nhận (ví dụ `<tên gốc>.part`).
-- [ ] Thời gian chờ trước khi gửi NACK.
-- [ ] Chu kỳ phát FILE_INFO và thời gian gom NACK.
+- [ ] Thời gian chờ trước khi gửi NACK (dự kiến ngẫu nhiên 20–100 ms, Nghi).
+- [x] Chu kỳ phát FILE_INFO: 500 ms.
+- [ ] Thời gian gom NACK: dự kiến 200 ms (Nghi).
